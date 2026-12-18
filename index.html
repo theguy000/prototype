@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WinRust Theme-Driven SVG Icon Prototype</title>
+<style>
+  /*
+   * PROTOTYPE: Five structurally different SVG icon systems for WinRust,
+   * switchable via ?variant=A|B|C|D|E, driven by WinRust's 7-token theme schema
+   * (bg, line, hover, active, accent, text, dim). Throwaway UI exploration.
+   */
+  :root {
+    --bg: #181A20;
+    --line: #2E3340;
+    --hover: #232732;
+    --active: #2D3342;
+    --accent: #5B8CFF;
+    --text: #EEF1F6;
+    --dim: #98A2B3;
+    --ink-on-accent: #FFFFFF;
+    --shadow: rgba(0, 0, 0, 0.35);
+    --surface-card: color-mix(in srgb, var(--hover) 72%, var(--bg));
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 180ms ease, color 180ms ease;
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 20px 110px;
+  }
+
+  /* Header */
+  .top-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--active);
+    color: var(--accent);
+    border: 1px solid var(--line);
+  }
+  h1 {
+    margin: 8px 0 4px;
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--dim);
+    max-width: 680px;
+    line-height: 1.45;
+  }
+
+  /* State readout bar */
+  .state-bar {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .token-line {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    color: var(--dim);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .token-line strong { color: var(--text); font-weight: 600; }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .theme-pills, .mode-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .ctrl-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--dim);
+    margin-right: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .pill {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--hover);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+  }
+  .pill:hover { background: var(--active); }
+  .pill.active {
+    border-color: var(--accent);
+    background: var(--active);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1px solid rgba(128,128,128,0.45);
+    display: inline-block;
+  }
+
+  /* Variant summary banner */
+  .variant-banner {
+    margin-top: 20px;
+    padding: 16px 18px;
+    border-radius: var(--radius);
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .variant-banner h2 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 650;
+  }
+  .variant-banner p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--dim);
+    max-width: 720px;
+    line-height: 1.45;
+  }
+  .meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .meta-tag {
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+
+  /* Live WinRust Contexts */
+  .section-title {
+    margin: 26px 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .context-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 820px) {
+    .context-grid { grid-template-columns: 1fr; }
+  }
+
+  .context-card {
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    background: var(--surface-card);
+  }
+  .context-head {
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--dim);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Simulated WinRust Topbar + Desktop */
+  .desktop-stage {
+    position: relative;
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0;
+    background:
+      radial-gradient(circle at 18% 25%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 55%),
+      radial-gradient(circle at 82% 75%, color-mix(in srgb, var(--accent) 22%, var(--active)), transparent 60%),
+      linear-gradient(135deg, color-mix(in srgb, var(--bg) 82%, #000), color-mix(in srgb, var(--active) 65%, var(--bg)));
+  }
+  .desktop-stage.surface-light {
+    background:
+      radial-gradient(circle at 20% 25%, rgba(120, 175, 255, 0.35), transparent 55%),
+      radial-gradient(circle at 80% 75%, rgba(180, 220, 235, 0.45), transparent 60%),
+      linear-gradient(135deg, #E8EFF7, #F6F8FB);
+  }
+  .desktop-stage.surface-dark {
+    background:
+      radial-gradient(circle at 20% 25%, rgba(56, 98, 180, 0.28), transparent 55%),
+      radial-gradient(circle at 80% 75%, rgba(28, 72, 92, 0.32), transparent 60%),
+      linear-gradient(135deg, #0D1017, #171D29);
+  }
+
+  .sim-topbar {
+    height: 40px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 10px;
+  }
+  .sim-bar-icons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .sim-bar-btn {
+    width: 34px;
+    height: 30px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 0;
+  }
+  .sim-bar-btn:hover { background: var(--hover); }
+  .sim-bar-btn.is-active {
+    background: var(--active);
+    border-color: var(--line);
+  }
+  .sim-bar-btn.is-active::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    width: 12px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .sim-clock {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text);
+    opacity: 0.9;
+  }
+
+  .sim-desktop-icons {
+    padding: 18px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .sim-desk-tile {
+    width: 78px;
+    padding: 8px 6px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text);
+  }
+  .sim-desk-tile:hover {
+    background: color-mix(in srgb, var(--hover) 65%, transparent);
+    border-color: var(--line);
+  }
+  .desktop-stage.surface-light .sim-desk-tile { color: #17202A; }
+  .desktop-stage.surface-dark .sim-desk-tile { color: #EEF1F6; }
+  .sim-desk-tile span {
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.22);
+  }
+  .desktop-stage.surface-light .sim-desk-tile span { text-shadow: none; }
+
+  /* Start menu pinned panel */
+  .sim-start {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--bg);
+    height: 100%;
+  }
+  .sim-start-search {
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--hover);
+    padding: 0 11px;
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .sim-start-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .sim-start-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+  }
+  .sim-start-item:hover {
+    background: var(--hover);
+    border-color: var(--line);
+  }
+  .sim-start-item span { font-size: 11px; color: var(--dim); }
+
+  /* Icon cards + size strip */
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .icon-card {
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--surface-card);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .icon-card:hover { background: var(--hover); }
+  .icon-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .icon-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .icon-name { font-size: 14px; font-weight: 650; }
+  .icon-path {
+    font-size: 11px;
+    color: var(--dim);
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .icon-hero {
+    height: 112px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .size-strip {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .size-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .size-cell small {
+    font-size: 10px;
+    color: var(--dim);
+    font-family: ui-monospace, Consolas, monospace;
+  }
+
+  /* Inspector */
+  .inspector {
+    margin-top: 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--surface-card);
+    overflow: hidden;
+  }
+  .inspector-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .inspector-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-sm {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .btn-sm:hover { background: var(--active); border-color: var(--accent); }
+  pre.svg-code {
+    margin: 0;
+    padding: 14px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    color: var(--dim);
+    background: var(--bg);
+    overflow-x: auto;
+    max-height: 220px;
+  }
+
+  /* Floating bottom-center switcher (UI.md spec) */
+  .proto-switcher {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: #111318;
+    color: #F8FAFC;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    user-select: none;
+  }
+  .proto-switcher button {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #F8FAFC;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .proto-switcher button:hover { background: rgba(255, 255, 255, 0.18); }
+  .proto-label {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+  .proto-dots {
+    display: inline-flex;
+    gap: 4px;
+    margin-left: 2px;
+  }
+  .proto-dot {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 11px !important;
+    font-weight: 700;
+  }
+  .proto-dot.active {
+    background: #3B82F6 !important;
+    border-color: #93C5FD !important;
+    color: #FFFFFF !important;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top-header">
+    <div>
+      <span class="badge">PROTOTYPE &middot; WinRust SVG Icon System</span>
+      <h1>Theme-Driven SVG Icon Variations</h1>
+      <p class="subtitle">
+        Five original, Windows-familiar icon architectures built from tokenized SVGs bound directly to WinRust's 7-color theme schema (<code>bg</code>, <code>line</code>, <code>hover</code>, <code>active</code>, <code>accent</code>, <code>text</code>, <code>dim</code>). Switch variants with the floating bar or <code>&larr;</code> / <code>&rarr;</code> keys.
+      </p>
+    </div>
+  </header>
+
+  <div class="state-bar" id="stateBar"></div>
+
+  <div class="controls">
+    <div class="theme-pills" id="themePills"></div>
+    <div class="mode-pills" id="modePills"></div>
+  </div>
+
+  <section class="variant-banner" id="variantBanner"></section>
+
+  <div class="section-title">
+    <span>WinRust Surface Context</span>
+    <div class="mode-pills" id="surfacePills"></div>
+  </div>
+  <section class="context-grid">
+    <div class="context-card">
+      <div class="context-head">
+        <span>Topbar (20px) + Desktop Shortcuts (44px)</span>
+        <span id="surfaceNote">Theme backdrop</span>
+      </div>
+      <div class="desktop-stage" id="desktopStage">
+        <div class="sim-topbar">
+          <div class="sim-bar-icons" id="simTopbar"></div>
+          <div class="sim-clock">3:30 PM &middot; Fri</div>
+        </div>
+        <div class="sim-desktop-icons" id="simDesktop"></div>
+      </div>
+    </div>
+
+    <div class="context-card">
+      <div class="context-head">
+        <span>Start Menu Pinned Grid (36px)</span>
+        <span>Native WinRust surface</span>
+      </div>
+      <div class="sim-start">
+        <div class="sim-start-search">Search apps, files, settings...</div>
+        <div class="sim-start-grid" id="simStart"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-title">
+    <span>5 Sample WinRust Icons &middot; Multi-Size Legibility (Click any icon to inspect SVG tokens)</span>
+  </div>
+  <section class="icon-grid" id="iconGrid"></section>
+
+  <section class="inspector" id="inspector">
+    <div class="inspector-head">
+      <span id="inspectorTitle">SVG Token Definition</span>
+      <div class="inspector-actions">
+        <button class="btn-sm" id="btnToggleResolved">View: Tokenized Template</button>
+        <button class="btn-sm" id="btnCopySvg">Copy SVG</button>
+        <button class="btn-sm" id="btnDownloadSvg">Download .svg</button>
+      </div>
+    </div>
+    <pre class="svg-code" id="svgCode"></pre>
+  </section>
+</div>
+
+<nav class="proto-switcher" aria-label="Prototype variant switcher">
+  <button id="prevVariant" title="Previous variant (Left arrow)">&larr;</button>
+  <span class="proto-label" id="switcherLabel"></span>
+  <span class="proto-dots" id="switcherDots"></span>
+  <button id="nextVariant" title="Next variant (Right arrow)">&rarr;</button>
+</nav>
+
+<script>
+(() => {
+  // Real WinRust 7-token theme definitions (matches assets/themes/*.txt schema)
+  const THEMES = {
+    "winrust-dark": {
+      name: "WinRust Dark",
+      isLight: false,
+      tokens: { bg: "#181A20", line: "#2E3340", hover: "#232732", active: "#2D3342", accent: "#5B8CFF", text: "#EEF1F6", dim: "#98A2B3" }
+    },
+    "winrust-light": {
+      name: "WinRust Light",
+      isLight: true,
+      tokens: { bg: "#F5F7FA", line: "#CBD5E1", hover: "#E9EFF6", active: "#DCE6F4", accent: "#0F62FE", text: "#17202A", dim: "#526377" }
+    },
+    "mist-teal-light": {
+      name: "Mist Teal Light",
+      isLight: true,
+      tokens: { bg: "#F5F7F8", line: "#C8D1D4", hover: "#E8EFF0", active: "#DCEBED", accent: "#16646A", text: "#1C2930", dim: "#42565D" }
+    },
+    "mist-teal-dark": {
+      name: "Mist Teal Dark",
+      isLight: false,
+      tokens: { bg: "#1C2D31", line: "#3B5155", hover: "#2A4146", active: "#34555A", accent: "#80CFCA", text: "#E6F0F1", dim: "#A5B9BD" }
+    },
+    "rust-amber": {
+      name: "Rust Amber",
+      isLight: false,
+      tokens: { bg: "#1C1917", line: "#3D342E", hover: "#28221E", active: "#382E28", accent: "#E8743B", text: "#F5EFEA", dim: "#A8998E" }
+    },
+    "nordic-frost": {
+      name: "Nordic Frost",
+      isLight: true,
+      tokens: { bg: "#ECEFF4", line: "#C4CDDC", hover: "#E0E6F0", active: "#D2DBEA", accent: "#4C709B", text: "#2E3440", dim: "#5C677D" }
+    }
+  };
+
+  // Optional per-app semantic accents (from scripts/make-icons.py) blended when App Tints mode is selected
+  const APP_TINTS = {
+    explorer: { light: "#0A66D6", dark: "#3B9BFF" },
+    settings: { light: "#576275", dark: "#9AA5B8" },
+    topbar:   { light: "#4F5BD5", dark: "#848FFF" },
+    notepad:  { light: "#0E85A8", dark: "#5CC8F0" },
+    calc:     { light: "#D97706", dark: "#F59E0B" }
+  };
+
+  const ICONS = [
+    { id: "explorer", name: "Explorer", path: "plugins/rust-explorer" },
+    { id: "settings", name: "Settings", path: "plugins/rust-settings" },
+    { id: "topbar",   name: "Topbar",   path: "plugins/topbar" },
+    { id: "notepad",  name: "Notepad",  path: "plugins/wintools/notepad" },
+    { id: "calc",     name: "Calculator", path: "plugins/wintools/calc" }
+  ];
+
+  const VARIANTS = {
+    A: {
+      key: "A",
+      name: "Floating Layered",
+      bgType: "No background tile",
+      vibe: "Windows-native split-plane depth",
+      desc: "Borderless multi-plane shapes using overlapping translucent and solid theme tokens plus a crisp 1px rim. Feels right at home on Windows 11 without reusing Microsoft Fluent geometry.",
+      tags: ["Borderless", "Multi-plane SVG", "High light/dark contrast"]
+    },
+    B: {
+      key: "B",
+      name: "Adaptive Theme Plate",
+      bgType: "Theme-tinted squircle tile",
+      vibe: "Direct evolution of current WinRust tiles",
+      desc: "Keeps a unified squircle container like current make-icons.py, but replaces the hardcoded dark graphite tile with live theme surface/line tokens so every tile harmonizes with Light, Dark, and Mist Teal themes.",
+      tags: ["Themed squircle", "Uniform taskbar rhythm", "Zero dark-box clash"]
+    },
+    C: {
+      key: "C",
+      name: "Chamfered Industrial",
+      bgType: "No background tile",
+      vibe: "Sharp Rust-inspired bevels",
+      desc: "Borderless geometric vectors with signature 45-degree chamfered corners and solid two-tone shadow facets. Stays razor-sharp at 16px and gives WinRust an unmistakable identity.",
+      tags: ["Borderless", "45-deg chamfers", "Ultra-crisp at 16px"]
+    },
+    D: {
+      key: "D",
+      name: "Soft Isometric 2.5D",
+      bgType: "No background tile",
+      vibe: "Tactile tilted desktop objects",
+      desc: "Subtle 2.5D perspective and stacked card depth shaded purely from the 7 theme tokens. Immediately distinguishable from flat Microsoft icons while staying clean and modern.",
+      tags: ["Borderless", "2.5D stacked depth", "Distinct silhouette"]
+    },
+    E: {
+      key: "E",
+      name: "Precision Line + Accent",
+      bgType: "No background tile (glass-first)",
+      vibe: "Minimal architectural outline",
+      desc: "Consistent 2.4px geometric strokes in theme text color with a single theme-accent fill pocket per icon. Built for translucent glass/Mica taskbars where heavy fills feel noisy.",
+      tags: ["Borderless", "Stroke + accent pocket", "Best on glass"]
+    }
+  };
+
+  const VARIANT_KEYS = Object.keys(VARIANTS);
+
+  // Color helpers for derived shading from the 7 WinRust tokens
+  function hexToRgb(hex) {
+    const h = hex.replace("#", "");
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function mixHex(a, b, t) {
+    const [r1, g1, b1] = hexToRgb(a);
+    const [r2, g2, b2] = hexToRgb(b);
+    const r = Math.round(r1 + (r2 - r1) * t);
+    const g = Math.round(g1 + (g2 - g1) * t);
+    const bl = Math.round(b1 + (b2 - b1) * t);
+    return "#" + [r, g, bl].map(v => v.toString(16).padStart(2, "0")).join("");
+  }
+
+  function getPalette(themeKey, iconId, colorMode) {
+    const th = THEMES[themeKey];
+    const t = th.tokens;
+    const accent = colorMode === "app" ? APP_TINTS[iconId][th.isLight ? "light" : "dark"] : t.accent;
+    const accentDeep = mixHex(accent, th.isLight ? "#0B1220" : "#05070C", th.isLight ? 0.28 : 0.36);
+    const accentSoft = mixHex(accent, t.bg, th.isLight ? 0.72 : 0.65);
+    const accentMid  = mixHex(accent, t.bg, 0.32);
+    const plateTop   = mixHex(t.hover, th.isLight ? "#FFFFFF" : t.active, 0.55);
+    const plateBot   = mixHex(t.bg, t.line, 0.28);
+    const inkOnAcc   = th.isLight ? "#FFFFFF" : "#0F141B";
+    return {
+      bg: t.bg,
+      line: t.line,
+      hover: t.hover,
+      active: t.active,
+      accent,
+      accentDeep,
+      accentSoft,
+      accentMid,
+      text: t.text,
+      dim: t.dim,
+      plateTop,
+      plateBot,
+      inkOnAcc
+    };
+  }
+
+  // Tokenized SVG templates (64x64 viewBox) for all 5 variants x 5 icons
+  function buildSvgTemplate(variantKey, iconId, uid) {
+    const gId = `g_${variantKey}_${iconId}_${uid}`;
+    const pId = `p_${variantKey}_${iconId}_${uid}`;
+
+    if (variantKey === "A") {
+      // Variant A: Floating Layered (borderless overlapping planes)
+      const defs = `<defs>
+    <linearGradient id="${gId}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="{{accent}}" />
+      <stop offset="100%" stop-color="{{accentDeep}}" />
+    </linearGradient>
+    <linearGradient id="${pId}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{{accentSoft}}" />
+      <stop offset="100%" stop-color="{{active}}" />
+    </linearGradient>
+  </defs>`;
+      if (iconId === "explorer") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}
+  <path d="M8 18a6 6 0 0 1 6-6h13l5 6h18a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V18Z" fill="{{accentDeep}}" stroke="{{line}}" stroke-width="1.5"/>
+  <rect x="13" y="21" width="38" height="14" rx="3.5" fill="url(#${pId})" stroke="{{line}}" stroke-width="1"/>
+  <path d="M8 27a5 5 0 0 1 5-5h17l4 4h17a5 5 0 0 1 5 5v17a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V27Z" fill="url(#${gId})" stroke="{{line}}" stroke-width="1.2"/>
+  <rect x="14" y="45" width="18" height="3" rx="1.5" fill="{{inkOnAcc}}" opacity="0.55"/>
+</svg>`;
+      if (iconId === "settings") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}
+  <path d="M27 7h10l2 7.5 6.8 2.8 6.6-3.9 7 7-3.9 6.6 2.8 6.8L57 36v10l-7.5 2-2.8 6.8 3.9 6.6-7 7-6.6-3.9-6.8 2.8L37 57H27l-2-7.5-6.8-2.8-6.6 3.9-7-7 3.9-6.6-2.8-6.8L7 37V27l7.5-2 2.8-6.8-3.9-6.6 7-7 6.6 3.9 6.8-2.8L27 7Z" transform="scale(0.86) translate(5.2 5.2)" fill="url(#${gId})" stroke="{{line}}" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="14" fill="url(#${pId})" stroke="{{line}}" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="7" fill="{{bg}}" stroke="{{accent}}" stroke-width="2.5"/>
+</svg>`;
+      if (iconId === "topbar") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}
+  <rect x="8" y="10" width="28" height="26" rx="6" fill="url(#${pId})" stroke="{{line}}" stroke-width="1.5"/>
+  <rect x="28" y="15" width="28" height="24" rx="6" fill="{{hover}}" stroke="{{line}}" stroke-width="1.5"/>
+  <rect x="6" y="42" width="52" height="13" rx="6.5" fill="url(#${gId})" stroke="{{line}}" stroke-width="1.2"/>
+  <circle cx="16" cy="48.5" r="2.6" fill="{{inkOnAcc}}"/>
+  <circle cx="24" cy="48.5" r="2.6" fill="{{inkOnAcc}}" opacity="0.72"/>
+  <rect x="38" y="46.5" width="13" height="4" rx="2" fill="{{inkOnAcc}}" opacity="0.88"/>
+</svg>`;
+      if (iconId === "notepad") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}
+  <rect x="15" y="11" width="38" height="46" rx="7" fill="{{active}}" stroke="{{line}}" stroke-width="1.5"/>
+  <rect x="11" y="7" width="38" height="46" rx="7" fill="url(#${pId})" stroke="{{line}}" stroke-width="1.5"/>
+  <path d="M11 14a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v5H11v-5Z" fill="url(#${gId})"/>
+  <rect x="18" y="25" width="24" height="3.2" rx="1.6" fill="{{text}}" opacity="0.82"/>
+  <rect x="18" y="33" width="24" height="3.2" rx="1.6" fill="{{text}}" opacity="0.58"/>
+  <rect x="18" y="41" width="15" height="3.2" rx="1.6" fill="{{accent}}"/>
+</svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}
+  <rect x="12" y="7" width="40" height="50" rx="8" fill="url(#${pId})" stroke="{{line}}" stroke-width="1.5"/>
+  <rect x="18" y="13" width="28" height="12" rx="3.5" fill="{{bg}}" stroke="{{line}}" stroke-width="1.2"/>
+  <rect x="33" y="17.5" width="9" height="3" rx="1.5" fill="{{accent}}"/>
+  <rect x="18" y="30" width="8" height="7" rx="2.2" fill="{{hover}}" stroke="{{line}}" stroke-width="1"/>
+  <rect x="28" y="30" width="8" height="7" rx="2.2" fill="{{hover}}" stroke="{{line}}" stroke-width="1"/>
+  <rect x="18" y="40" width="8" height="7" rx="2.2" fill="{{hover}}" stroke="{{line}}" stroke-width="1"/>
+  <rect x="28" y="40" width="8" height="7" rx="2.2" fill="{{hover}}" stroke="{{line}}" stroke-width="1"/>
+  <rect x="38" y="30" width="8" height="17" rx="2.5" fill="url(#${gId})"/>
+</svg>`;
+    }
+
+    if (variantKey === "B") {
+      // Variant B: Adaptive Theme Plate (themed squircle container + sculpted glyph)
+      const plate = `<defs>
+    <linearGradient id="${pId}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="{{plateTop}}" />
+      <stop offset="100%" stop-color="{{plateBot}}" />
+    </linearGradient>
+    <linearGradient id="${gId}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="{{accent}}" />
+      <stop offset="100%" stop-color="{{accentDeep}}" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#${pId})" stroke="{{line}}" stroke-width="1.8"/>
+  <path d="M18 5.2h28" stroke="{{text}}" stroke-opacity="0.16" stroke-width="1.2" stroke-linecap="round"/>`;
+      if (iconId === "explorer") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${plate}
+  <path d="M15 22a3.5 3.5 0 0 1 3.5-3.5h9.5l3.5 4h14A3.5 3.5 0 0 1 49 26v17a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V22Z" fill="{{accentDeep}}"/>
+  <rect x="15" y="27" width="34" height="20" rx="4" fill="url(#${gId})"/>
+  <rect x="20" y="32" width="12" height="2.6" rx="1.3" fill="{{inkOnAcc}}" opacity="0.65"/>
+</svg>`;
+      if (iconId === "settings") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${plate}
+  <g transform="translate(32 32)">
+    <g fill="url(#${gId})">
+      <rect x="-4" y="-19" width="8" height="38" rx="3"/>
+      <rect x="-4" y="-19" width="8" height="38" rx="3" transform="rotate(45)"/>
+      <rect x="-4" y="-19" width="8" height="38" rx="3" transform="rotate(90)"/>
+      <rect x="-4" y="-19" width="8" height="38" rx="3" transform="rotate(135)"/>
+    </g>
+    <circle r="13.5" fill="url(#${gId})"/>
+    <circle r="6.2" fill="{{bg}}"/>
+  </g>
+</svg>`;
+      if (iconId === "topbar") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${plate}
+  <rect x="15" y="16" width="15" height="16" rx="3.5" fill="{{active}}" stroke="{{line}}" stroke-width="1.2"/>
+  <rect x="34" y="16" width="15" height="16" rx="3.5" fill="{{accentSoft}}" stroke="{{line}}" stroke-width="1.2"/>
+  <rect x="14" y="37" width="36" height="11" rx="5.5" fill="url(#${gId})"/>
+  <circle cx="21.5" cy="42.5" r="2" fill="{{inkOnAcc}}"/>
+  <circle cx="28" cy="42.5" r="2" fill="{{inkOnAcc}}" opacity="0.65"/>
+  <rect x="36" y="40.8" width="9" height="3.4" rx="1.7" fill="{{inkOnAcc}}" opacity="0.9"/>
+</svg>`;
+      if (iconId === "notepad") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${plate}
+  <rect x="18" y="14" width="28" height="36" rx="4.5" fill="url(#${gId})"/>
+  <rect x="23" y="22" width="18" height="3" rx="1.5" fill="{{inkOnAcc}}"/>
+  <rect x="23" y="29.5" width="18" height="3" rx="1.5" fill="{{inkOnAcc}}" opacity="0.78"/>
+  <rect x="23" y="37" width="11" height="3" rx="1.5" fill="{{inkOnAcc}}" opacity="0.6"/>
+</svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${plate}
+  <rect x="17" y="14" width="30" height="36" rx="5" fill="url(#${gId})"/>
+  <rect x="21" y="18" width="22" height="8" rx="2.2" fill="{{bg}}"/>
+  <rect x="21" y="30" width="6" height="6" rx="1.6" fill="{{inkOnAcc}}" opacity="0.9"/>
+  <rect x="29" y="30" width="6" height="6" rx="1.6" fill="{{inkOnAcc}}" opacity="0.9"/>
+  <rect x="37" y="30" width="6" height="14" rx="1.8" fill="{{bg}}"/>
+  <rect x="21" y="38" width="6" height="6" rx="1.6" fill="{{inkOnAcc}}" opacity="0.72"/>
+  <rect x="29" y="38" width="6" height="6" rx="1.6" fill="{{inkOnAcc}}" opacity="0.72"/>
+</svg>`;
+    }
+
+    if (variantKey === "C") {
+      // Variant C: Chamfered Industrial (45-deg beveled borderless geometry)
+      if (iconId === "explorer") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <polygon points="10,14 27,14 32,20 54,20 58,24 58,48 52,54 12,54 6,48 6,18" fill="{{accentDeep}}" stroke="{{line}}" stroke-width="1.5"/>
+  <polygon points="6,27 25,27 29,23 58,23 58,48 52,54 12,54 6,48" fill="{{accent}}"/>
+  <polygon points="6,46 58,46 52,54 12,54" fill="{{accentDeep}}" opacity="0.45"/>
+  <rect x="14" y="33" width="16" height="3.2" fill="{{inkOnAcc}}" opacity="0.85"/>
+</svg>`;
+      if (iconId === "settings") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <polygon points="24,7 40,7 44,15 53,19 57,24 57,40 53,45 44,49 40,57 24,57 20,49 11,45 7,40 7,24 11,19 20,15" fill="{{accent}}" stroke="{{line}}" stroke-width="1.5"/>
+  <polygon points="25,17 39,17 47,25 47,39 39,47 25,47 17,39 17,25" fill="{{accentDeep}}"/>
+  <polygon points="28,23 36,23 41,28 41,36 36,41 28,41 23,36 23,28" fill="{{bg}}" stroke="{{text}}" stroke-width="1.5"/>
+</svg>`;
+      if (iconId === "topbar") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <polygon points="10,10 30,10 34,14 34,35 10,35" fill="{{active}}" stroke="{{line}}" stroke-width="1.5"/>
+  <polygon points="38,14 54,14 54,35 38,35" fill="{{hover}}" stroke="{{line}}" stroke-width="1.5"/>
+  <polygon points="10,41 54,41 58,45 58,52 54,56 10,56 6,52 6,45" fill="{{accent}}" stroke="{{line}}" stroke-width="1.2"/>
+  <rect x="14" y="46.5" width="6" height="4" fill="{{inkOnAcc}}"/>
+  <rect x="23" y="46.5" width="6" height="4" fill="{{inkOnAcc}}" opacity="0.65"/>
+  <rect x="40" y="46.5" width="11" height="4" fill="{{inkOnAcc}}"/>
+</svg>`;
+      if (iconId === "notepad") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <polygon points="12,8 42,8 52,18 52,52 48,56 16,56 12,52" fill="{{hover}}" stroke="{{line}}" stroke-width="1.6"/>
+  <polygon points="42,8 52,18 42,18" fill="{{accent}}"/>
+  <rect x="12" y="8" width="6" height="48" fill="{{accent}}"/>
+  <rect x="24" y="25" width="20" height="3.2" fill="{{text}}"/>
+  <rect x="24" y="33" width="20" height="3.2" fill="{{dim}}"/>
+  <rect x="24" y="41" width="12" height="3.2" fill="{{accent}}"/>
+</svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <polygon points="16,7 48,7 52,11 52,53 48,57 16,57 12,53 12,11" fill="{{hover}}" stroke="{{line}}" stroke-width="1.6"/>
+  <polygon points="17,13 47,13 47,25 17,25" fill="{{bg}}" stroke="{{line}}" stroke-width="1.2"/>
+  <rect x="33" y="17.5" width="10" height="3.2" fill="{{accent}}"/>
+  <rect x="17" y="30" width="8" height="8" fill="{{active}}"/>
+  <rect x="28" y="30" width="8" height="8" fill="{{active}}"/>
+  <rect x="17" y="41" width="8" height="8" fill="{{active}}"/>
+  <rect x="28" y="41" width="8" height="8" fill="{{active}}"/>
+  <polygon points="39,30 47,30 47,46 44,49 39,49" fill="{{accent}}"/>
+</svg>`;
+    }
+
+    if (variantKey === "D") {
+      // Variant D: Soft Isometric / 2.5D Stacked Depth
+      const defs = `<defs>
+    <linearGradient id="${gId}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{{accent}}" />
+      <stop offset="100%" stop-color="{{accentDeep}}" />
+    </linearGradient>
+  </defs>`;
+      if (iconId === "explorer") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}
+  <path d="M12 16l20-6 20 8v28l-20 8-20-8V16Z" fill="{{accentDeep}}" opacity="0.28" transform="translate(0 3)"/>
+  <path d="M11 19l15-5 4 4 21 6v24l-20 7-20-7V19Z" fill="{{accentDeep}}" stroke="{{line}}" stroke-width="1.2"/>
+  <path d="M15 24l18-5 19 6-18 6-19-7Z" fill="{{accentSoft}}"/>
+  <path d="M9 26l21 7v22L9 48V26Z" fill="url(#${gId})" stroke="{{line}}" stroke-width="1.2"/>
+  <path d="M30 33l25-8v22l-25 8V33Z" fill="{{accent}}" stroke="{{line}}" stroke-width="1.2"/>
+</svg>`;
+      if (iconId === "settings") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}
+  <ellipse cx="32" cy="40" rx="22" ry="13" fill="{{accentDeep}}" stroke="{{line}}" stroke-width="1.3"/>
+  <ellipse cx="32" cy="31" rx="22" ry="13" fill="url(#${gId})" stroke="{{line}}" stroke-width="1.3"/>
+  <ellipse cx="32" cy="31" rx="11" ry="6.4" fill="{{bg}}" stroke="{{line}}" stroke-width="1.4"/>
+  <ellipse cx="32" cy="24" rx="8" ry="4.5" fill="{{accentSoft}}" stroke="{{accent}}" stroke-width="1.8"/>
+</svg>`;
+      if (iconId === "topbar") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}
+  <path d="M10 38l22-9 22 9-22 9-22-9Z" fill="{{accentDeep}}" stroke="{{line}}" stroke-width="1.2"/>
+  <path d="M10 38v7l22 9v-7l-22-9Z" fill="url(#${gId})"/>
+  <path d="M54 38v7l-22 9v-7l22-9Z" fill="{{accent}}"/>
+  <path d="M17 20l15-6 15 6-15 6-15-6Z" fill="{{hover}}" stroke="{{line}}" stroke-width="1.4"/>
+  <path d="M17 20v8l15 6 15-6v-8l-15 6-15-6Z" fill="{{active}}" stroke="{{line}}" stroke-width="1.2"/>
+</svg>`;
+      if (iconId === "notepad") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}
+  <path d="M14 43l18-8 18 8-18 9-18-9Z" fill="{{accentDeep}}" opacity="0.4"/>
+  <path d="M14 35l18-8 18 8-18 9-18-9Z" fill="{{active}}" stroke="{{line}}" stroke-width="1.3"/>
+  <path d="M14 25l18-8 18 8-18 9-18-9Z" fill="{{hover}}" stroke="{{line}}" stroke-width="1.3"/>
+  <path d="M14 17l18-8 18 8-18 9-18-9Z" fill="url(#${gId})" stroke="{{line}}" stroke-width="1.3"/>
+  <path d="M23 17l9-4 9 4" fill="none" stroke="{{inkOnAcc}}" stroke-width="2.2" stroke-linecap="round"/>
+</svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}
+  <path d="M12 22l20-10 20 10v20L32 52 12 42V22Z" fill="{{hover}}" stroke="{{line}}" stroke-width="1.4"/>
+  <path d="M12 22l20 10v20L12 42V22Z" fill="{{active}}" stroke="{{line}}" stroke-width="1.2"/>
+  <path d="M32 32l20-10v20L32 52V32Z" fill="url(#${gId})" stroke="{{line}}" stroke-width="1.2"/>
+  <path d="M19 21l13-6.5L45 21 32 27.5 19 21Z" fill="{{bg}}" stroke="{{line}}" stroke-width="1.2"/>
+  <circle cx="22" cy="36" r="2.2" fill="{{text}}"/>
+  <circle cx="22" cy="43" r="2.2" fill="{{text}}" opacity="0.65"/>
+  <path d="M38 38l8-4v6l-8 4v-6Z" fill="{{inkOnAcc}}"/>
+</svg>`;
+    }
+
+    // Variant E: Precision Line + Accent Fill (glass-first minimal)
+    if (iconId === "explorer") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M9 20a5 5 0 0 1 5-5h12l5 5h19a5 5 0 0 1 5 5v4H9v-9Z" fill="{{accent}}" opacity="0.9"/>
+  <path d="M9 20a5 5 0 0 1 5-5h12l5 5h19a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5V20Z" fill="none" stroke="{{text}}" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M9 29h46" stroke="{{text}}" stroke-width="2.4"/>
+</svg>`;
+    if (iconId === "settings") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="9.5" fill="{{accent}}"/>
+  <path d="M32 10v6M32 48v6M10 32h6M48 32h6M16.4 16.4l4.3 4.3M43.3 43.3l4.3 4.3M47.6 16.4l-4.3 4.3M20.7 43.3l-4.3 4.3" stroke="{{text}}" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="16.5" fill="none" stroke="{{text}}" stroke-width="2.6"/>
+  <circle cx="32" cy="32" r="4.2" fill="{{bg}}"/>
+</svg>`;
+    if (iconId === "topbar") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="9" y="11" width="20" height="22" rx="4.5" fill="none" stroke="{{text}}" stroke-width="2.5"/>
+  <rect x="35" y="11" width="20" height="22" rx="4.5" fill="none" stroke="{{text}}" stroke-width="2.5" opacity="0.65"/>
+  <rect x="8" y="41" width="48" height="12" rx="6" fill="{{accent}}" opacity="0.22" stroke="{{text}}" stroke-width="2.5"/>
+  <circle cx="17" cy="47" r="2.6" fill="{{accent}}"/>
+  <circle cx="25" cy="47" r="2.6" fill="{{text}}"/>
+  <rect x="38" y="45.2" width="11" height="3.6" rx="1.8" fill="{{accent}}"/>
+</svg>`;
+    if (iconId === "notepad") return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M14 14a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v6H14v-6Z" fill="{{accent}}"/>
+  <rect x="14" y="9" width="36" height="46" rx="5.5" fill="none" stroke="{{text}}" stroke-width="2.6"/>
+  <path d="M22 29h20M22 37h20M22 45h12" stroke="{{text}}" stroke-width="2.6" stroke-linecap="round"/>
+</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="37" y="31" width="9" height="17" rx="3" fill="{{accent}}"/>
+  <rect x="13" y="9" width="38" height="46" rx="6" fill="none" stroke="{{text}}" stroke-width="2.6"/>
+  <rect x="19" y="15" width="26" height="10" rx="2.5" fill="none" stroke="{{text}}" stroke-width="2.2"/>
+  <circle cx="22.5" cy="35" r="2.3" fill="{{text}}"/>
+  <circle cx="30.5" cy="35" r="2.3" fill="{{text}}"/>
+  <circle cx="22.5" cy="44" r="2.3" fill="{{text}}"/>
+  <circle cx="30.5" cy="44" r="2.3" fill="{{text}}"/>
+</svg>`;
+  }
+
+  function resolveSvg(template, palette) {
+    return template.replace(/\{\{(\w+)\}\}/g, (_, k) => palette[k] || "#ff00ff");
+  }
+
+  function renderIconSvg(variantKey, iconId, size, uid) {
+    const pal = getPalette(state.theme, iconId, state.colorMode);
+    const raw = buildSvgTemplate(variantKey, iconId, uid);
+    const resolved = resolveSvg(raw, pal);
+    return resolved.replace("<svg ", `<svg width="${size}" height="${size}" `);
+  }
+
+  // App state synced with URL search params (?variant=A&theme=winrust-dark)
+  const params = new URLSearchParams(window.location.search);
+  const initialVariant = VARIANT_KEYS.includes((params.get("variant") || "").toUpperCase())
+    ? params.get("variant").toUpperCase()
+    : "A";
+  const initialTheme = THEMES[params.get("theme")] ? params.get("theme") : "winrust-dark";
+
+  const state = {
+    variant: initialVariant,
+    theme: initialTheme,
+    colorMode: "theme", // "theme" (unified theme accent) or "app" (per-app tint harmonized to theme)
+    surface: "theme",   // "theme" | "light" | "dark"
+    selectedIcon: "explorer",
+    showResolved: false
+  };
+
+  function syncUrl() {
+    const u = new URL(window.location.href);
+    u.searchParams.set("variant", state.variant);
+    u.searchParams.set("theme", state.theme);
+    window.history.replaceState(null, "", u.toString());
+  }
+
+  function applyThemeCss() {
+    const th = THEMES[state.theme];
+    const r = document.documentElement.style;
+    for (const [k, v] of Object.entries(th.tokens)) {
+      r.setProperty(`--${k}`, v);
+    }
+    r.setProperty("--ink-on-accent", th.isLight ? "#FFFFFF" : "#0F141B");
+  }
+
+  function renderAll() {
+    applyThemeCss();
+    syncUrl();
+
+    const v = VARIANTS[state.variant];
+    const th = THEMES[state.theme];
+
+    // State bar (shows WinRust 7-token string verbatim)
+    const tokenPairs = Object.entries(th.tokens).map(([k, val]) => `${k}=${val.slice(1)}`).join(";");
+    document.getElementById("stateBar").innerHTML = `
+      <div><strong>Active:</strong> Variant ${v.key} (${v.name}) &middot; ${th.name} &middot; ${state.colorMode === "theme" ? "Unified Theme Accent" : "App-Semantic Tints"}</div>
+      <div class="token-line"><strong>WinRust Theme Tokens:</strong> ${tokenPairs};</div>
+    `;
+
+    // Theme pills
+    document.getElementById("themePills").innerHTML = `<span class="ctrl-label">Theme</span>` +
+      Object.entries(THEMES).map(([k, t]) => `
+        <button class="pill ${state.theme === k ? "active" : ""}" data-theme="${k}">
+          <span class="swatch" style="background:${t.tokens.bg}; box-shadow: inset 5px 0 0 ${t.tokens.accent};"></span>
+          ${t.name}
+        </button>
+      `).join("");
+
+    // Color mode pills
+    document.getElementById("modePills").innerHTML = `
+      <span class="ctrl-label">Coloring</span>
+      <button class="pill ${state.colorMode === "theme" ? "active" : ""}" data-mode="theme">Theme Accent</button>
+      <button class="pill ${state.colorMode === "app" ? "active" : ""}" data-mode="app">App Tints</button>
+    `;
+
+    // Surface toggle pills
+    document.getElementById("surfacePills").innerHTML = `
+      <button class="pill ${state.surface === "theme" ? "active" : ""}" data-surface="theme">Theme Backdrop</button>
+      <button class="pill ${state.surface === "light" ? "active" : ""}" data-surface="light">Light Wallpaper</button>
+      <button class="pill ${state.surface === "dark" ? "active" : ""}" data-surface="dark">Dark Wallpaper</button>
+    `;
+
+    // Variant banner
+    document.getElementById("variantBanner").innerHTML = `
+      <div>
+        <h2>Variant ${v.key}: ${v.name}</h2>
+        <p>${v.desc}</p>
+      </div>
+      <div class="meta-tags">
+        <span class="meta-tag">${v.bgType}</span>
+        ${v.tags.map(t => `<span class="meta-tag">${t}</span>`).join("")}
+      </div>
+    `;
+
+    // Desktop stage surface class
+    const stage = document.getElementById("desktopStage");
+    stage.className = "desktop-stage" + (state.surface === "light" ? " surface-light" : state.surface === "dark" ? " surface-dark" : "");
+    document.getElementById("surfaceNote").textContent =
+      state.surface === "theme" ? "Theme backdrop" : state.surface === "light" ? "Light wallpaper test" : "Dark wallpaper test";
+
+    // Topbar icons (20px)
+    document.getElementById("simTopbar").innerHTML = ICONS.map((ic, idx) => `
+      <button class="sim-bar-btn ${ic.id === state.selectedIcon ? "is-active" : ""}" data-select="${ic.id}" title="${ic.name}">
+        ${renderIconSvg(state.variant, ic.id, 20, `bar${idx}`)}
+      </button>
+    `).join("");
+
+    // Desktop shortcuts (44px)
+    document.getElementById("simDesktop").innerHTML = ICONS.map((ic, idx) => `
+      <button class="sim-desk-tile" data-select="${ic.id}">
+        ${renderIconSvg(state.variant, ic.id, 44, `desk${idx}`)}
+        <span>${ic.name}</span>
+      </button>
+    `).join("");
+
+    // Start menu pinned grid (36px)
+    document.getElementById("simStart").innerHTML = ICONS.map((ic, idx) => `
+      <button class="sim-start-item" data-select="${ic.id}">
+        ${renderIconSvg(state.variant, ic.id, 36, `start${idx}`)}
+        <span>${ic.name}</span>
+      </button>
+    `).join("");
+
+    // Main icon gallery + multi-size legibility strips
+    document.getElementById("iconGrid").innerHTML = ICONS.map((ic, idx) => `
+      <article class="icon-card ${state.selectedIcon === ic.id ? "selected" : ""}" data-select="${ic.id}">
+        <div class="icon-card-top">
+          <div>
+            <div class="icon-name">${ic.name}</div>
+            <div class="icon-path">${ic.path}</div>
+          </div>
+        </div>
+        <div class="icon-hero">
+          ${renderIconSvg(state.variant, ic.id, 72, `hero${idx}`)}
+        </div>
+        <div class="size-strip">
+          ${[16, 24, 32, 48].map(sz => `
+            <div class="size-cell">
+              ${renderIconSvg(state.variant, ic.id, sz, `s${sz}_${idx}`)}
+              <small>${sz}px</small>
+            </div>
+          `).join("")}
+        </div>
+      </article>
+    `).join("");
+
+    // SVG Inspector
+    const sel = ICONS.find(i => i.id === state.selectedIcon) || ICONS[0];
+    const pal = getPalette(state.theme, sel.id, state.colorMode);
+    const tpl = buildSvgTemplate(state.variant, sel.id, "export");
+    const outputSvg = state.showResolved ? resolveSvg(tpl, pal) : tpl;
+    document.getElementById("inspectorTitle").textContent =
+      `SVG Source: ${sel.name} (Variant ${state.variant}, ${th.name})`;
+    document.getElementById("btnToggleResolved").textContent =
+      state.showResolved ? "View: Resolved Theme SVG" : "View: Tokenized Template";
+    document.getElementById("svgCode").textContent = outputSvg;
+
+    // Floating switcher
+    document.getElementById("switcherLabel").textContent = `${v.key} (${v.name})`;
+    document.getElementById("switcherDots").innerHTML = VARIANT_KEYS.map(k => `
+      <button class="proto-dot ${state.variant === k ? "active" : ""}" data-variant="${k}" title="Variant ${k}: ${VARIANTS[k].name}">${k}</button>
+    `).join("");
+  }
+
+  function stepVariant(delta) {
+    const idx = VARIANT_KEYS.indexOf(state.variant);
+    state.variant = VARIANT_KEYS[(idx + delta + VARIANT_KEYS.length) % VARIANT_KEYS.length];
+    renderAll();
+  }
+
+  // Event delegation
+  document.addEventListener("click", (e) => {
+    const themeBtn = e.target.closest("[data-theme]");
+    if (themeBtn) { state.theme = themeBtn.dataset.theme; renderAll(); return; }
+
+    const modeBtn = e.target.closest("[data-mode]");
+    if (modeBtn) { state.colorMode = modeBtn.dataset.mode; renderAll(); return; }
+
+    const surfBtn = e.target.closest("[data-surface]");
+    if (surfBtn) { state.surface = surfBtn.dataset.surface; renderAll(); return; }
+
+    const selEl = e.target.closest("[data-select]");
+    if (selEl) { state.selectedIcon = selEl.dataset.select; renderAll(); return; }
+
+    const varBtn = e.target.closest("[data-variant]");
+    if (varBtn) { state.variant = varBtn.dataset.variant; renderAll(); return; }
+  });
+
+  document.getElementById("prevVariant").addEventListener("click", () => stepVariant(-1));
+  document.getElementById("nextVariant").addEventListener("click", () => stepVariant(1));
+
+  document.getElementById("btnToggleResolved").addEventListener("click", () => {
+    state.showResolved = !state.showResolved;
+    renderAll();
+  });
+
+  document.getElementById("btnCopySvg").addEventListener("click", async () => {
+    const code = document.getElementById("svgCode").textContent;
+    try {
+      await navigator.clipboard.writeText(code);
+      const btn = document.getElementById("btnCopySvg");
+      btn.textContent = "Copied";
+      setTimeout(() => (btn.textContent = "Copy SVG"), 1200);
+    } catch (_) {}
+  });
+
+  document.getElementById("btnDownloadSvg").addEventListener("click", () => {
+    const sel = ICONS.find(i => i.id === state.selectedIcon) || ICONS[0];
+    const pal = getPalette(state.theme, sel.id, state.colorMode);
+    const resolved = resolveSvg(buildSvgTemplate(state.variant, sel.id, "dl"), pal);
+    const blob = new Blob([resolved], { type: "image/svg+xml" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `winrust-${sel.id}-variant-${state.variant.toLowerCase()}-${state.theme}.svg`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // Keyboard navigation (UI.md: ignore inputs/textareas/contenteditable)
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || (e.target && e.target.isContentEditable)) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); stepVariant(-1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); stepVariant(1); }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
