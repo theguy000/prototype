@@ -359,6 +359,7 @@
     const t = th.t;
     const acc = mode === "app" ? (APP_COLORS[iconId] || t.accent) : t.accent;
     const light = th.light;
+    const accHi = mix(acc, "#FFFFFF", light ? 0.22 : 0.30);
     return {
       bg:       t.bg,
       ink:      t.text,
@@ -372,10 +373,22 @@
       rim:      light ? mix(t.line, t.text, 0.28) : mix(t.line, "#FFFFFF", 0.14),
       sh:       light ? "#0F172A" : "#000000",
       acc:      acc,
-      accHi:    mix(acc, "#FFFFFF", light ? 0.22 : 0.30),
+      accHi:    accHi,
       accLo:    mix(acc, "#000000", light ? 0.22 : 0.28),
       accSoft:  mix(t.hover, acc, light ? 0.22 : 0.24),
-      onAcc:    lum(acc) > 0.42 ? "#101622" : "#FFFFFF"
+      onAcc:    lum(acc) > 0.42 ? "#101622" : "#FFFFFF",
+      glassTop: light ? mix("#FFFFFF", acc, 0.14) : mix(t.active, acc, 0.24),
+      glassBot: light ? mix(t.active, acc, 0.12) : mix(t.bg, acc, 0.08),
+      glassOp:  light ? "0.78" : "0.66",
+      sheenHi:  light ? "0.62" : "0.22",
+      sheenMid: light ? "0.16" : "0.05",
+      rimHi:    light ? "#FFFFFF" : mix("#FFFFFF", accHi, 0.35),
+      rimHiOp:  light ? "0.85" : "0.48",
+      rimLo:    light ? mix(t.line, t.text, 0.30) : mix(t.line, acc, 0.30),
+      rimLoOp:  light ? "0.82" : "0.34",
+      glowTop:  light ? "0.26" : "0.38",
+      glowBot:  light ? "0.14" : "0.22",
+      specOp:   light ? "0.80" : "0.42"
     };
   }
 
@@ -426,15 +439,23 @@
   function wrapB(u, inner) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
       <defs>
-        <linearGradient id="bp_${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="{{plateTop}}"/><stop offset="100%" stop-color="{{plateBot}}"/></linearGradient>
+        <linearGradient id="bp_${u}" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0%" stop-color="{{glassTop}}" stop-opacity="{{glassOp}}"/><stop offset="100%" stop-color="{{glassBot}}" stop-opacity="{{glassOp}}"/></linearGradient>
+        <linearGradient id="bsh_${u}" x1="0" y1="0" x2="0.78" y2="1"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="{{sheenHi}}"/><stop offset="38%" stop-color="#FFFFFF" stop-opacity="{{sheenMid}}"/><stop offset="72%" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+        <linearGradient id="brim_${u}" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="{{rimHi}}" stop-opacity="{{rimHiOp}}"/><stop offset="52%" stop-color="{{rim}}" stop-opacity="0.42"/><stop offset="100%" stop-color="{{rimLo}}" stop-opacity="{{rimLoOp}}"/></linearGradient>
+        <linearGradient id="bin_${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="{{specOp}}"/><stop offset="46%" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="100%" stop-color="{{accHi}}" stop-opacity="0.14"/></linearGradient>
         <linearGradient id="ba_${u}" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="{{accHi}}"/><stop offset="55%" stop-color="{{acc}}"/><stop offset="100%" stop-color="{{accLo}}"/></linearGradient>
         <linearGradient id="bau_${u}" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="54" y2="54"><stop offset="0%" stop-color="{{accHi}}"/><stop offset="55%" stop-color="{{acc}}"/><stop offset="100%" stop-color="{{accLo}}"/></linearGradient>
-        <radialGradient id="bg_${u}" cx="50%" cy="18%" r="72%"><stop offset="0%" stop-color="{{acc}}" stop-opacity="0.22"/><stop offset="100%" stop-color="{{acc}}" stop-opacity="0"/></radialGradient>
-        <filter id="bs_${u}" x="-12%" y="-12%" width="124%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="1.8" flood-color="{{sh}}" flood-opacity="0.28"/></filter>
+        <radialGradient id="bg_${u}" cx="50%" cy="14%" r="76%"><stop offset="0%" stop-color="{{accHi}}" stop-opacity="{{glowTop}}"/><stop offset="58%" stop-color="{{acc}}" stop-opacity="0.09"/><stop offset="100%" stop-color="{{acc}}" stop-opacity="0"/></radialGradient>
+        <radialGradient id="bgb_${u}" cx="50%" cy="94%" r="58%"><stop offset="0%" stop-color="{{acc}}" stop-opacity="{{glowBot}}"/><stop offset="100%" stop-color="{{acc}}" stop-opacity="0"/></radialGradient>
+        <filter id="bs_${u}" x="-12%" y="-12%" width="124%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="1.8" flood-color="{{sh}}" flood-opacity="0.32"/></filter>
       </defs>
-      <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#bp_${u})" stroke="{{rim}}" stroke-width="1.4"/>
-      <rect x="5" y="5" width="54" height="54" rx="14" fill="url(#bg_${u})"/>
-      <path d="M18 5.4h28" stroke="{{ink}}" stroke-opacity="0.2" stroke-width="1.2" stroke-linecap="round"/>
+      <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#bp_${u})"/>
+      <rect x="4.5" y="4.5" width="55" height="55" rx="14.5" fill="url(#bg_${u})"/>
+      <rect x="4.5" y="4.5" width="55" height="55" rx="14.5" fill="url(#bgb_${u})"/>
+      <rect x="4.5" y="4.5" width="55" height="55" rx="14.5" fill="url(#bsh_${u})"/>
+      <rect x="4" y="4" width="56" height="56" rx="15" fill="none" stroke="url(#brim_${u})" stroke-width="1.4"/>
+      <rect x="5.3" y="5.3" width="53.4" height="53.4" rx="13.7" fill="none" stroke="url(#bin_${u})" stroke-width="0.9"/>
+      <path d="M17 5.2h30" stroke="#FFFFFF" stroke-opacity="{{specOp}}" stroke-width="1.15" stroke-linecap="round"/>
       <g filter="url(#bs_${u})">${inner}</g></svg>`;
   }
 
@@ -504,8 +525,8 @@
         <rect x="37" y="36" width="15" height="14" rx="4" fill="{{plateTop}}" stroke="{{rim}}" stroke-width="1"/>`;
       case "photoview": return `
         <rect x="7" y="10" width="50" height="44" rx="8" fill="url(#a1_${u})" stroke="{{rim}}" stroke-width="1.2"/>
-        <circle cx="44" cy="22" r="5" fill="url(#a2_${u})"/>
-        <path d="M10 47l13-16 10 11 7-8 14 13v2a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5v-2Z" fill="url(#a2_${u})"/>`;
+        <circle cx="44" cy="22" r="4.8" fill="url(#a2_${u})"/>
+        <path d="M10 44L23 29L33 39L40 31.5L54 44V46A5 5 0 0 1 49 51H15A5 5 0 0 1 10 46Z" fill="url(#a2_${u})"/>`;
       case "regedit": return regeditCubes("{{paper}}", "{{paperLo}}", "{{accSoft}}", "{{accHi}}", "{{acc}}", "{{accLo}}", "{{rim}}", 1.0);
       case "events": return `
         <rect x="9" y="11" width="46" height="44" rx="8" fill="url(#a1_${u})" stroke="{{rim}}" stroke-width="1.2"/>
@@ -924,7 +945,7 @@
 
   let qp; try { qp = new URLSearchParams(location.search); } catch { qp = new URLSearchParams(); }
   const state = {
-    variant: VKEYS.includes((qp.get("variant") || "").toUpperCase()) ? qp.get("variant").toUpperCase() : "A",
+    variant: VKEYS.includes((qp.get("variant") || "").toUpperCase()) ? qp.get("variant").toUpperCase() : "B",
     theme: THEMES[qp.get("theme")] ? qp.get("theme") : "dark",
     mode: qp.get("mode") === "app" ? "app" : "theme",
     cardTabs: { app: "win" }
