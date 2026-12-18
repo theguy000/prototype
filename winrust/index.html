@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WinRust | Your Windows, minus the bloat.</title>
+<meta name="description" content="The Windows taskbar, File Explorer, NTFS search, and Task Manager rebuilt in native Rust. 46 MB shell memory, 45 ms search, native Win32.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="nav-left">
+      <a class="logo" href="#top">
+        <svg width="28" height="28" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="wr_nav_tile" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0%" stop-color="#282B35"/><stop offset="100%" stop-color="#15171D"/></linearGradient>
+            <linearGradient id="wr_nav_rim" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/><stop offset="55%" stop-color="#494d59" stop-opacity="0.36"/><stop offset="100%" stop-color="#282B35" stop-opacity="0.22"/></linearGradient>
+            <linearGradient id="wr_nav_win" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0A84FF"/><stop offset="100%" stop-color="#0078D4"/></linearGradient>
+            <linearGradient id="wr_nav_rust" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EA5B25"/><stop offset="100%" stop-color="#B7410E"/></linearGradient>
+            <clipPath id="wr_nav_right"><rect x="1.5" y="-60" width="58.5" height="120"/></clipPath>
+            <mask id="wr_nav_holes">
+              <rect x="-60" y="-60" width="120" height="120" fill="white"/>
+              <circle cx="0" cy="-40" r="3.2" fill="black"/>
+              <circle cx="0" cy="-40" r="3.2" fill="black" transform="rotate(72)"/>
+              <circle cx="0" cy="-40" r="3.2" fill="black" transform="rotate(144)"/>
+              <circle cx="0" cy="-40" r="3.2" fill="black" transform="rotate(216)"/>
+              <circle cx="0" cy="-40" r="3.2" fill="black" transform="rotate(288)"/>
+            </mask>
+          </defs>
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#wr_nav_tile)" stroke="url(#wr_nav_rim)" stroke-width="1.4"/>
+          <path d="M16 3.2h32" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.1" stroke-linecap="round"/>
+          <!-- Left half: Windows 11 panes -->
+          <rect x="11" y="11" width="19.5" height="19.5" rx="3" fill="url(#wr_nav_win)"/>
+          <rect x="11" y="33.5" width="19.5" height="19.5" rx="3" fill="url(#wr_nav_win)"/>
+          <!-- Right half: Rust gear + R (clipped cleanly at center) -->
+          <g transform="translate(32,32) scale(0.42)" clip-path="url(#wr_nav_right)">
+            <path fill="url(#wr_nav_rust)" stroke="url(#wr_nav_rust)" stroke-width="1.2" stroke-linejoin="round" d="M -9,-15 H 4 C 12,-15 12,-7 4,-7 H -9 Z M -40,22 H 0 V 11 H -9 V 3 H 1 C 12,3 6,22 15,22 H 40 V 3 H 34 V 5 C 34,13 25,12 24,7 C 23,2 19,-2 18,-2 C 33,-10 24,-26 12,-26 H -35 V -15 H -25 V 11 H -40 Z"/>
+            <g mask="url(#wr_nav_holes)">
+              <circle r="43" fill="none" stroke="url(#wr_nav_rust)" stroke-width="9.5"/>
+              <g fill="url(#wr_nav_rust)" stroke="url(#wr_nav_rust)" stroke-width="2.5" stroke-linejoin="round">
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-78.75)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-67.5)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-56.25)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-45)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-33.75)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-22.5)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-11.25)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(0)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(11.25)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(22.5)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(33.75)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(45)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(56.25)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(67.5)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(78.75)"/>
+              </g>
+              <g fill="url(#wr_nav_rust)" stroke="url(#wr_nav_rust)" stroke-width="5" stroke-linejoin="round">
+                <polygon points="-7,-42 0,-35 7,-42" transform="rotate(72)"/>
+                <polygon points="-7,-42 0,-35 7,-42" transform="rotate(144)"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <span>WinRust</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#platform">Components</a>
+        <a href="#studio">Screenshots</a>
+        <a href="#cli">CLI</a>
+        <a href="#benchmarks">Benchmarks</a>
+      </nav>
+    </div>
+
+    <div class="nav-right">
+      <a class="gh-link hide-sm mono" href="https://github.com/Lemxy/WinRust" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.95c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.15v3.19c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>6.2K</span>
+      </a>
+      <a class="btn-dark hide-sm" href="https://discord.gg/5H4r7kBsxP" target="_blank" rel="noopener noreferrer">Discord</a>
+      <a class="btn-supa" href="https://github.com/Lemxy/WinRust/releases/latest" target="_blank" rel="noopener noreferrer">Download v0.8.5</a>
+      <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileNav">Menu</button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+    <a href="#platform">Components</a>
+    <a href="#studio">Screenshots</a>
+    <a href="#cli">CLI</a>
+    <a href="#benchmarks">Benchmarks</a>
+    <a href="https://github.com/Lemxy/WinRust" target="_blank" rel="noopener noreferrer">GitHub (6.2K)</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero wrap" id="top">
+    <h1>
+      Your Windows
+      <span class="line-two"><span class="rust-word">minus</span> the <span class="win-word">bloat</span></span>
+    </h1>
+    <p class="hero-sub">
+      The taskbar, File Explorer, NTFS search, and Task Manager rebuilt directly on Win32 in Rust. 46 MB of shell memory, zero Electron, one installer.
+    </p>
+    <div class="hero-cta">
+      <a class="btn-alive" href="https://github.com/Lemxy/WinRust/releases/latest" target="_blank" rel="noopener noreferrer">
+        <svg class="dl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download WinRust.exe</span>
+      </a>
+      <button class="btn-dark btn-dark-lg" type="button" id="openTryBtn">Try</button>
+    </div>
+  </section>
+
+  <!-- 12-COL ASYMMETRIC BENTO GRID -->
+  <section class="bento-section wrap" id="platform">
+    <div class="bento-grid" id="bentoGrid">
+      <!-- Card 1 (6 cols): topbar + reshell with real screenshot preview -->
+      <article class="bento-card span-6">
+        <div class="bento-wide-inner">
+          <div class="bento-wide-left">
+            <div>
+              <div class="bento-head">
+                <svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="a1_wr_topbar_a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#333641"/><stop offset="100%" stop-color="#1e212b"/></linearGradient>
+        <linearGradient id="a2_wr_topbar_a1" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="#6bcac2"/><stop offset="55%" stop-color="#2BB3A8"/><stop offset="100%" stop-color="#1f8179"/></linearGradient>
+        <linearGradient id="a2u_wr_topbar_a1" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="54" y2="54"><stop offset="0%" stop-color="#6bcac2"/><stop offset="55%" stop-color="#2BB3A8"/><stop offset="100%" stop-color="#1f8179"/></linearGradient>
+        <filter id="as_wr_topbar_a1" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2.4" stdDeviation="2.1" flood-color="#000000" flood-opacity="0.28"/></filter>
+      </defs>
+      <g filter="url(#as_wr_topbar_a1)"><rect x="6" y="19" width="52" height="26" rx="9" fill="url(#a1_wr_topbar_a1)" stroke="#494d59" stroke-width="1.2"/>
+        <rect x="11" y="25" width="12" height="14" rx="4" fill="url(#a2_wr_topbar_a1)"/>
+        <rect x="26.5" y="26.5" width="11" height="11" rx="3.2" fill="#373c4b" stroke="#494d59" stroke-width="1"/>
+        <rect x="29.5" y="40" width="5" height="2" rx="1" fill="#2BB3A8"/>
+        <rect x="40.5" y="26.5" width="11" height="11" rx="3.2" fill="#23474d" stroke="#494d59" stroke-width="0.9"/></g></svg>
+                <h2 class="bento-title">topbar + reshell</h2>
+              </div>
+              <p class="bento-desc">
+                A native Windows 11-style bar with <strong>Start, quick settings, VPN toggle, and window tiling</strong> across every monitor.
+              </p>
+            </div>
+            <ul class="check-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>7.7 MB private RAM, 0.05% idle CPU</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Dock on bottom, top, left, or right edge</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Automatic Explorer fallback safety net</li>
+            </ul>
+          </div>
+
+          <div class="bento-wide-art">
+            <div class="art-shot">
+              <img src="https://raw.githubusercontent.com/Lemxy/WinRust/main/docs/screenshots/taskbar.webp" alt="WinRust topbar and Bar settings">
+            </div>
+
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2 (3 cols): rust-explorer -->
+      <article class="bento-card span-3">
+        <div class="bento-body">
+          <div class="bento-head">
+            <svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="a1_wr_explorer_a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E6A832"/><stop offset="100%" stop-color="#a67924"/></linearGradient>
+        <linearGradient id="a2_wr_explorer_a2" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="#eec270"/><stop offset="55%" stop-color="#E6A832"/><stop offset="100%" stop-color="#a67924"/></linearGradient>
+        <linearGradient id="a3_wr_explorer_a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#333641"/><stop offset="100%" stop-color="#1e212b"/></linearGradient>
+        <filter id="as_wr_explorer_a2" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.3"/></filter>
+      </defs>
+      <g filter="url(#as_wr_explorer_a2)">
+        <path d="M7 17.5A5.5 5.5 0 0 1 12.5 12h12.2a5 5 0 0 1 3.7 1.6l3.1 3.4H51.5A5.5 5.5 0 0 1 57 22.5v25A6.5 6.5 0 0 1 50.5 54h-37A6.5 6.5 0 0 1 7 47.5v-30Z" fill="url(#a1_wr_explorer_a2)"/>
+        <rect x="13" y="19.5" width="38" height="16" rx="3.5" fill="url(#a3_wr_explorer_a2)" stroke="#494d59" stroke-width="0.9"/>
+        <path d="M7 27.5A4.5 4.5 0 0 1 11.5 23h14.8a4 4 0 0 1 2.8 1.2l2.1 2.1a4 4 0 0 0 2.8 1.2h18.5A4.5 4.5 0 0 1 57 32v15.5A6.5 6.5 0 0 1 50.5 54h-37A6.5 6.5 0 0 1 7 47.5v-20Z" fill="url(#a2_wr_explorer_a2)"/>
+        <path d="M11.5 23.6h14.6a3.5 3.5 0 0 1 2.5 1l2.2 2.2a4.5 4.5 0 0 0 3.2 1.3h18.2" fill="none" stroke="#101622" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/>
+        <rect x="14" y="45.5" width="16" height="2.6" rx="1.3" fill="#101622" opacity="0.42"/>
+      </g></svg>
+            <h2 class="bento-title">rust-explorer</h2>
+          </div>
+          <p class="bento-desc">
+            Tabbed file manager with <strong>WSL, OneDrive, SSD multi-file copy</strong>, and native ZIP/7z browsing.
+          </p>
+        </div>
+        <div class="card-foot-line mono tnum">
+          <span>60 ms folder open</span>
+          <span class="dot-sep" aria-hidden="true"></span>
+          <span>7x faster file copy</span>
+        </div>
+      </article>
+
+      <!-- Card 3 (3 cols): rust-search -->
+      <article class="bento-card span-3">
+        <div class="bento-body">
+          <div class="bento-head">
+            <svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="a1_wr_search_a3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#333641"/><stop offset="100%" stop-color="#1e212b"/></linearGradient>
+        <linearGradient id="a2_wr_search_a3" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="#76a8f9"/><stop offset="55%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#2a5eb1"/></linearGradient>
+        <linearGradient id="a2u_wr_search_a3" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="54" y2="54"><stop offset="0%" stop-color="#76a8f9"/><stop offset="55%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#2a5eb1"/></linearGradient>
+        <filter id="as_wr_search_a3" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2.4" stdDeviation="2.1" flood-color="#000000" flood-opacity="0.28"/></filter>
+      </defs>
+      <g filter="url(#as_wr_search_a3)"><path d="M36.5 36.5L53 53" stroke="url(#a2u_wr_search_a3)" stroke-width="7.2" stroke-linecap="round"/>
+        <circle cx="27" cy="27" r="16.5" fill="url(#a1_wr_search_a3)" stroke="url(#a2u_wr_search_a3)" stroke-width="5.2"/>
+        <path d="M18.5 21.5a10 10 0 0 1 11-5" fill="none" stroke="#EEF2F8" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/></g></svg>
+            <h2 class="bento-title">rust-search</h2>
+          </div>
+          <p class="bento-desc">
+            Direct <strong>NTFS MFT search</strong> across your whole drive, plus Win+R Run mode, calculator, and Mod Store.
+          </p>
+        </div>
+        <div class="card-foot-line mono tnum">
+          <span>45 ms full C: search</span>
+          <span class="dot-sep" aria-hidden="true"></span>
+          <span>1.4 MB RAM</span>
+        </div>
+      </article>
+
+      <!-- Card 4 (4 cols): rtaskmgr-win32 -->
+      <article class="bento-card span-4">
+        <div class="bento-body">
+          <div class="bento-head">
+            <svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="a1_wr_taskmgr_a4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#333641"/><stop offset="100%" stop-color="#1e212b"/></linearGradient>
+        <linearGradient id="a2_wr_taskmgr_a4" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="#58cea7"/><stop offset="55%" stop-color="#10B981"/><stop offset="100%" stop-color="#0c855d"/></linearGradient>
+        <linearGradient id="a2u_wr_taskmgr_a4" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="54" y2="54"><stop offset="0%" stop-color="#58cea7"/><stop offset="55%" stop-color="#10B981"/><stop offset="100%" stop-color="#0c855d"/></linearGradient>
+        <filter id="as_wr_taskmgr_a4" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2.4" stdDeviation="2.1" flood-color="#000000" flood-opacity="0.28"/></filter>
+      </defs>
+      <g filter="url(#as_wr_taskmgr_a4)"><rect x="7" y="10" width="50" height="44" rx="8" fill="url(#a1_wr_taskmgr_a4)" stroke="#494d59" stroke-width="1.2"/>
+        <path d="M11 36h9l5-14 7 22 6-14 5 6h10" fill="none" stroke="url(#a2_wr_taskmgr_a4)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+            <h2 class="bento-title">rtaskmgr-win32</h2>
+          </div>
+          <p class="bento-desc">
+            <strong>Ctrl+Shift+Esc</strong> Task Manager with Startup boot timings, DPC latency checks, and Game/Work profiles.
+          </p>
+        </div>
+        <div class="card-foot-line mono tnum">
+          <span>1,186 KB native binary</span>
+          <span class="dot-sep" aria-hidden="true"></span>
+          <span>IFEO redirect</span>
+        </div>
+      </article>
+
+      <!-- Card 5 (4 cols): 9 Built-in Themes + 12 Languages -->
+      <article class="bento-card span-4">
+        <div class="bento-body">
+          <div class="bento-head">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f4845a" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+            <h2 class="bento-title">9 styles &amp; 12 languages</h2>
+          </div>
+          <p class="bento-desc">
+            Switch looks live across every WinRust app, including <strong>Oxid Liquid Glass</strong>, Ruby, Terminal, and Win98.
+          </p>
+        </div>
+        <div class="card-swatches mono">
+          <span><i style="background:#0078d4"></i>Normal</span>
+          <span><i style="background:#22c55e"></i>Terminal</span>
+          <span><i style="background:#64748b"></i>Dock</span>
+          <span><i style="background:#f59e0b"></i>Tiling</span>
+          <span><i style="background:#e11d48"></i>Ruby</span>
+          <span><i style="background:#38bdf8"></i>Oxid</span>
+        </div>
+      </article>
+
+      <!-- Card 6 (4 cols): rust-settings -->
+      <article class="bento-card span-4">
+        <div class="bento-body">
+          <div class="bento-head">
+            <svg width="28" height="28" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="a1_wr_settings_a5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#333641"/><stop offset="100%" stop-color="#1e212b"/></linearGradient>
+        <linearGradient id="a2_wr_settings_a5" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="#83aeff"/><stop offset="55%" stop-color="#4E8BFF"/><stop offset="100%" stop-color="#3864b8"/></linearGradient>
+        <linearGradient id="a2u_wr_settings_a5" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="54" y2="54"><stop offset="0%" stop-color="#83aeff"/><stop offset="55%" stop-color="#4E8BFF"/><stop offset="100%" stop-color="#3864b8"/></linearGradient>
+        <filter id="as_wr_settings_a5" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2.4" stdDeviation="2.1" flood-color="#000000" flood-opacity="0.28"/></filter>
+      </defs>
+      <g filter="url(#as_wr_settings_a5)"><path d="M51.13 27.72 L57.25 28.42 L57.25 35.58 L51.13 36.28 L48.55 42.50 L52.38 47.32 L47.32 52.38 L42.50 48.55 L36.28 51.13 L35.58 57.25 L28.42 57.25 L27.72 51.13 L21.50 48.55 L16.68 52.38 L11.62 47.32 L15.45 42.50 L12.87 36.28 L6.75 35.58 L6.75 28.42 L12.87 27.72 L15.45 21.50 L11.62 16.68 L16.68 11.62 L21.50 15.45 L27.72 12.87 L28.42 6.75 L35.58 6.75 L36.28 12.87 L42.50 15.45 L47.32 11.62 L52.38 16.68 L48.55 21.50 Z" fill="url(#a2_wr_settings_a5)" stroke="#3864b8" stroke-width="0.9" stroke-linejoin="round"/>
+        <circle cx="32" cy="32" r="12.5" fill="url(#a1_wr_settings_a5)" stroke="#3864b8" stroke-opacity="0.45" stroke-width="1.1"/>
+        <circle cx="32" cy="32" r="6.2" fill="url(#a2_wr_settings_a5)" stroke="#3864b8" stroke-width="0.8"/></g></svg>
+            <h2 class="bento-title">rust-settings &amp; wintools</h2>
+          </div>
+          <p class="bento-desc">
+            Native <strong>Settings, Notepad, Calculator, Regedit, Disk Management</strong>, WizTree, and PhotoView in one place.
+          </p>
+        </div>
+        <div class="card-foot-line mono tnum">
+          <span>46 MB full shell RAM</span>
+          <span class="dot-sep" aria-hidden="true"></span>
+          <span>Zero Electron</span>
+        </div>
+      </article>
+    </div>
+
+    <p class="bento-bridge">
+      <strong>Use one or all.</strong> Native Win32 Rust binaries. Integrated in one installer.
+    </p>
+  </section>
+
+  <!-- REAL PRODUCT SCREENSHOT SHOWCASE -->
+  <section class="studio-section wrap" id="studio">
+    <h2 class="sec-title">Stay fast without leaving native Windows</h2>
+    <p class="sec-sub">
+      Real Windows 11 captures straight from the WinRust repo. Native Win32 controls, zero Electron, zero .NET.
+    </p>
+
+    <div class="studio-tabs" role="tablist" aria-label="WinRust application screenshots">
+      <button type="button" class="studio-tab active" role="tab" aria-selected="true" data-shot="topbar">Taskbar &amp; Settings</button>
+      <button type="button" class="studio-tab" role="tab" aria-selected="false" data-shot="explorer">File Explorer</button>
+      <button type="button" class="studio-tab" role="tab" aria-selected="false" data-shot="run">Run &amp; Search</button>
+      <button type="button" class="studio-tab" role="tab" aria-selected="false" data-shot="taskmgr">Task Manager</button>
+    </div>
+
+    <div class="studio-window">
+      <div class="studio-bar mono">
+        <span id="shotBin" style="color:var(--text-light);font-weight:500;">topbar.exe</span>
+      </div>
+      <div class="studio-img-area">
+        <img id="shotImg" src="https://raw.githubusercontent.com/Lemxy/WinRust/main/docs/screenshots/taskbar.webp" alt="Actual screenshot of WinRust taskbar and Bar settings in Ruby theme">
+      </div>
+      <div class="studio-foot">
+        <span id="shotDesc"><strong>topbar + reshell:</strong> Native taskbar with live theme switching, multi-monitor trays, and automatic Explorer recovery.</span>
+        <span id="shotStat" class="mono tnum" style="color:var(--text-muted);font-size:12.5px;white-space:nowrap;">7.7 MB RAM · 0.05% idle CPU</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLI SECTION -->
+  <section class="code-section wrap" id="cli">
+    <div class="code-layout">
+      <div class="code-left">
+        <h2>Install visually or script it in PowerShell</h2>
+        <p>
+          Double-click <span class="mono" style="color:var(--text);">WinRust.exe</span> for the graphical installer, or run <span class="mono" style="color:var(--text);">plugin-launcher</span> from an elevated terminal for scripted installs, dry-run JSON plans, and full rollbacks.
+        </p>
+        <div class="code-pills" role="tablist" aria-label="PowerShell command examples">
+          <button type="button" class="code-pill active" data-cli="install">Install All</button>
+          <button type="button" class="code-pill" data-cli="dryrun">Dry-Run JSON</button>
+          <button type="button" class="code-pill" data-cli="update">Update</button>
+          <button type="button" class="code-pill" data-cli="hash">Verify Hash</button>
+          <button type="button" class="code-pill" data-cli="rollback">Rollback</button>
+        </div>
+      </div>
+
+      <div class="code-right">
+        <div class="code-window">
+          <div class="code-header mono">
+            <span>PowerShell (Administrator)</span>
+            <button type="button" class="copy-btn" id="copyCliBtn">Copy</button>
+          </div>
+          <pre class="code-pre mono" id="cliPre"><span class="tk-c"># Install default components plus rust-explorer in dependency order</span>
+<span class="tk-k">plugin-launcher</span> install <span class="tk-s">all rust-explorer --yes</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENCHMARKS TABLE -->
+  <section class="bench-section wrap" id="benchmarks">
+    <div class="bench-head-row">
+      <div>
+        <h2 class="sec-title">Measured against stock Windows</h2>
+        <p class="sec-sub" style="margin-inline:0;margin-bottom:0;">
+          Same machine, same NTFS volume, side-by-side against default Windows 11 binaries. <span class="bench-hw">Windows 11 IoT Enterprise 10.0.26300, RTX 4060 Laptop, NTFS.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="bench-deck">
+      <div class="bench-deck-head mono">
+        <span>Workload</span>
+        <span>Relative footprint (Stock vs WinRust)</span>
+        <span style="text-align:right;">Stock</span>
+        <span style="text-align:right;">WinRust</span>
+        <span style="text-align:right;">Gain</span>
+      </div>
+
+      <div class="bench-row">
+        <div class="bench-task">Search whole C: drive<small>Direct NTFS MFT index vs dir /s</small></div>
+        <div class="bench-bars" aria-hidden="true">
+          <div class="bench-bar-track"><div class="bench-bar-stock"></div></div>
+          <div class="bench-bar-track"><div class="bench-bar-rust" style="width:2%;"></div></div>
+        </div>
+        <div class="bench-val-stock mono tnum">8,340 ms</div>
+        <div class="bench-val-rust mono tnum">45 ms</div>
+        <div class="bench-gain mono tnum">185x faster</div>
+      </div>
+
+      <div class="bench-row">
+        <div class="bench-task">Shell memory<small>topbar + rust-explorer + rs-shell + reshell</small></div>
+        <div class="bench-bars" aria-hidden="true">
+          <div class="bench-bar-track"><div class="bench-bar-stock"></div></div>
+          <div class="bench-bar-track"><div class="bench-bar-rust" style="width:12.6%;"></div></div>
+        </div>
+        <div class="bench-val-stock mono tnum">366 MB</div>
+        <div class="bench-val-rust mono tnum">46 MB</div>
+        <div class="bench-gain mono tnum">8x lighter</div>
+      </div>
+
+      <div class="bench-row">
+        <div class="bench-task">Open a folder window<small>Median across 5 cold runs</small></div>
+        <div class="bench-bars" aria-hidden="true">
+          <div class="bench-bar-track"><div class="bench-bar-stock"></div></div>
+          <div class="bench-bar-track"><div class="bench-bar-rust" style="width:14.3%;"></div></div>
+        </div>
+        <div class="bench-val-stock mono tnum">420 ms</div>
+        <div class="bench-val-rust mono tnum">60 ms</div>
+        <div class="bench-gain mono tnum">7x faster</div>
+      </div>
+
+      <div class="bench-row">
+        <div class="bench-task">Copy 5,000 small files<small>~160 MB payload on NVMe SSD</small></div>
+        <div class="bench-bars" aria-hidden="true">
+          <div class="bench-bar-track"><div class="bench-bar-stock"></div></div>
+          <div class="bench-bar-track"><div class="bench-bar-rust" style="width:14.1%;"></div></div>
+        </div>
+        <div class="bench-val-stock mono tnum">16.3 s</div>
+        <div class="bench-val-rust mono tnum">2.3 s</div>
+        <div class="bench-gain mono tnum">7x faster</div>
+      </div>
+
+      <div class="bench-row">
+        <div class="bench-task">Compress 5,000 files to ZIP<small>Built-in multi-core archive engine</small></div>
+        <div class="bench-bars" aria-hidden="true">
+          <div class="bench-bar-track"><div class="bench-bar-stock"></div></div>
+          <div class="bench-bar-track"><div class="bench-bar-rust" style="width:2.5%;"></div></div>
+        </div>
+        <div class="bench-val-stock mono tnum">48.4 s</div>
+        <div class="bench-val-rust mono tnum">0.75 s</div>
+        <div class="bench-gain mono tnum">64x faster</div>
+      </div>
+
+      <div class="bench-row">
+        <div class="bench-task">File Manager binary<small>rust-explorer with ZIP &amp; 7z built in</small></div>
+        <div class="bench-bars" aria-hidden="true">
+          <div class="bench-bar-track"><div class="bench-bar-stock"></div></div>
+          <div class="bench-bar-track"><div class="bench-bar-rust" style="width:39.1%;"></div></div>
+        </div>
+        <div class="bench-val-stock mono tnum">3,280 KB</div>
+        <div class="bench-val-rust mono tnum">1,284 KB</div>
+        <div class="bench-gain mono tnum">2.6x smaller</div>
+      </div>
+
+      <div class="bench-row">
+        <div class="bench-task">Task Manager binary<small>rtaskmgr-win32 via IFEO redirect</small></div>
+        <div class="bench-bars" aria-hidden="true">
+          <div class="bench-bar-track"><div class="bench-bar-stock"></div></div>
+          <div class="bench-bar-track"><div class="bench-bar-rust" style="width:20.5%;"></div></div>
+        </div>
+        <div class="bench-val-stock mono tnum">5,791 KB</div>
+        <div class="bench-val-rust mono tnum">1,186 KB</div>
+        <div class="bench-gain mono tnum">4.9x smaller</div>
+      </div>
+    </div>
+
+    <p class="bench-caption">
+      Including the 53 MB NTFS MFT search index brings total shell memory to 99 MB (3.7x lighter than explorer.exe). Idle CPU matches Explorer at 0.05% to 0.10% of one core.
+    </p>
+  </section>
+
+  <!-- OPEN SOURCE FROM DAY ONE -->
+  <section class="oss-section wrap">
+    <h2 class="sec-title">Open source from day one</h2>
+    <p class="sec-sub">
+      WinRust is built in the open under MIT OR Apache-2.0. Inspect every Win32 call, build from source with Rust 1.88+, and verify every release before running it.
+    </p>
+
+    <div class="gh-board-card">
+      <div class="gh-grid-scroll">
+        <div class="gh-grid" id="ghBoardGrid" role="button" tabindex="0" aria-label="GitHub contribution scoreboard showing WinRust stars, forks, and release. Click to flip." title="Click to flip"></div>
+      </div>
+      <div class="gh-board-foot mono">
+        <span class="gh-legend" aria-hidden="true">
+          Less
+          <i style="background:#161b22;"></i>
+          <i style="background:#0e4429;"></i>
+          <i style="background:#006d32;"></i>
+          <i style="background:#26a641;"></i>
+          <i style="background:#39d353;"></i>
+          More
+        </span>
+      </div>
+    </div>
+
+    <div class="oss-cards">
+      <div class="oss-card">
+        <h3>SHA256 Hash Verification</h3>
+        <p>Verify <span class="mono">WinRust.exe</span> against <span class="mono">manifest.txt</span> in every release.</p>
+      </div>
+      <div class="oss-card">
+        <h3>Ed25519 Signed Updater</h3>
+        <p>Checks cryptographic signatures before installing any update.</p>
+      </div>
+      <div class="oss-card">
+        <h3>GitHub Releases Only</h3>
+        <p>Official builds ship exclusively from <span class="mono">Lemxy/WinRust</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final-cta wrap">
+    <h2 class="sec-title">Reclaim your Windows desktop</h2>
+    <p class="sec-sub">
+      One native installer. Replace the parts of Windows that slow you down, and uninstall cleanly whenever you want.
+    </p>
+    <div class="hero-cta">
+      <a class="btn-alive" href="https://github.com/Lemxy/WinRust/releases/latest" target="_blank" rel="noopener noreferrer">
+        <svg class="dl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download WinRust.exe (v0.8.5)</span>
+      </a>
+      <a class="btn-dark btn-dark-lg" href="https://github.com/Lemxy/WinRust" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="#top">
+          <svg width="26" height="26" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="wr_foot_tile" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0%" stop-color="#282B35"/><stop offset="100%" stop-color="#15171D"/></linearGradient>
+            <linearGradient id="wr_foot_rim" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/><stop offset="55%" stop-color="#494d59" stop-opacity="0.36"/><stop offset="100%" stop-color="#282B35" stop-opacity="0.22"/></linearGradient>
+            <linearGradient id="wr_foot_win" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0A84FF"/><stop offset="100%" stop-color="#0078D4"/></linearGradient>
+            <linearGradient id="wr_foot_rust" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EA5B25"/><stop offset="100%" stop-color="#B7410E"/></linearGradient>
+            <clipPath id="wr_foot_right"><rect x="1.5" y="-60" width="58.5" height="120"/></clipPath>
+            <mask id="wr_foot_holes">
+              <rect x="-60" y="-60" width="120" height="120" fill="white"/>
+              <circle cx="0" cy="-40" r="3.2" fill="black"/>
+              <circle cx="0" cy="-40" r="3.2" fill="black" transform="rotate(72)"/>
+              <circle cx="0" cy="-40" r="3.2" fill="black" transform="rotate(144)"/>
+              <circle cx="0" cy="-40" r="3.2" fill="black" transform="rotate(216)"/>
+              <circle cx="0" cy="-40" r="3.2" fill="black" transform="rotate(288)"/>
+            </mask>
+          </defs>
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#wr_foot_tile)" stroke="url(#wr_foot_rim)" stroke-width="1.4"/>
+          <path d="M16 3.2h32" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.1" stroke-linecap="round"/>
+          <!-- Left half: Windows 11 panes -->
+          <rect x="11" y="11" width="19.5" height="19.5" rx="3" fill="url(#wr_foot_win)"/>
+          <rect x="11" y="33.5" width="19.5" height="19.5" rx="3" fill="url(#wr_foot_win)"/>
+          <!-- Right half: Rust gear + R (clipped cleanly at center) -->
+          <g transform="translate(32,32) scale(0.42)" clip-path="url(#wr_foot_right)">
+            <path fill="url(#wr_foot_rust)" stroke="url(#wr_foot_rust)" stroke-width="1.2" stroke-linejoin="round" d="M -9,-15 H 4 C 12,-15 12,-7 4,-7 H -9 Z M -40,22 H 0 V 11 H -9 V 3 H 1 C 12,3 6,22 15,22 H 40 V 3 H 34 V 5 C 34,13 25,12 24,7 C 23,2 19,-2 18,-2 C 33,-10 24,-26 12,-26 H -35 V -15 H -25 V 11 H -40 Z"/>
+            <g mask="url(#wr_foot_holes)">
+              <circle r="43" fill="none" stroke="url(#wr_foot_rust)" stroke-width="9.5"/>
+              <g fill="url(#wr_foot_rust)" stroke="url(#wr_foot_rust)" stroke-width="2.5" stroke-linejoin="round">
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-78.75)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-67.5)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-56.25)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-45)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-33.75)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-22.5)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(-11.25)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(0)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(11.25)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(22.5)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(33.75)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(45)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(56.25)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(67.5)"/>
+                <polygon points="46,3.2 52,0 46,-3.2" transform="rotate(78.75)"/>
+              </g>
+              <g fill="url(#wr_foot_rust)" stroke="url(#wr_foot_rust)" stroke-width="5" stroke-linejoin="round">
+                <polygon points="-7,-42 0,-35 7,-42" transform="rotate(72)"/>
+                <polygon points="-7,-42 0,-35 7,-42" transform="rotate(144)"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+          <span>WinRust</span>
+        </a>
+        <p style="margin-top:12px;font-size:13.5px;color:var(--text-muted);max-width:30ch;">
+          Native Windows 10 &amp; 11 shell replacement in Rust. Zero .NET, zero Electron.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Core Shell</h4>
+        <ul>
+          <li><a href="#platform">topbar + reshell</a></li>
+          <li><a href="#platform">rust-explorer</a></li>
+          <li><a href="#platform">rust-search</a></li>
+          <li><a href="#platform">rtaskmgr-win32</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#studio">Screenshots</a></li>
+          <li><a href="#cli">CLI Reference</a></li>
+          <li><a href="#benchmarks">Benchmarks</a></li>
+          <li><a href="https://github.com/Lemxy/WinRust/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Community</h4>
+        <ul>
+          <li><a href="https://github.com/Lemxy/WinRust" target="_blank" rel="noopener noreferrer">Source Code</a></li>
+          <li><a href="https://discord.gg/5H4r7kBsxP" target="_blank" rel="noopener noreferrer">Discord (EN / RU)</a></li>
+          <li><a href="https://github.com/Lemxy/WinRust/issues/new" target="_blank" rel="noopener noreferrer">Report a Bug</a></li>
+          <li><a href="https://github.com/Lemxy/WinRust/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">Roadmap</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom mono">
+      <span>Lemxy/WinRust / Dual-licensed MIT OR Apache-2.0</span>
+      <span>Windows 10 &amp; 11 x64 / 12 Interface Languages</span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="tryModal" role="dialog" aria-modal="true" aria-labelledby="tryModalTitle">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h3 id="tryModalTitle">Try WinRust</h3>
+      <button class="modal-close" type="button" id="closeTryBtn" aria-label="Close">&times;</button>
+    </div>
+    <p class="modal-desc">
+      Download the official Windows installer from GitHub Releases, or install the default suite and rust-explorer directly from PowerShell.
+    </p>
+    <div class="modal-cmd mono">
+      <code>plugin-launcher install all rust-explorer --yes</code>
+      <button class="btn-dark" type="button" id="copyTryCmdBtn" style="height:28px;padding:0 10px;font-size:12px;">Copy</button>
+    </div>
+    <div class="modal-actions">
+      <a class="btn-alive" style="height:40px;padding:0 18px;font-size:14px;" href="https://github.com/Lemxy/WinRust/releases/latest" target="_blank" rel="noopener noreferrer">
+        <svg class="dl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download WinRust.exe</span>
+      </a>
+      <a class="btn-dark" style="height:40px;padding:0 16px;" href="#studio" id="tryToStudioLink">See screenshots</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
